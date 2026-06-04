@@ -1,0 +1,801 @@
+﻿<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LTC NetWatch - ລະບົບກວດສອບສະຖານະອິນເຕີເນັດ ລາວ ໂທລະຄົມ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Lao & English -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', 'Inter', sans-serif;
+        }
+        .pulse-green {
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            animation: pulse-g 1.8s infinite;
+        }
+        @keyframes pulse-g {
+            70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .pulse-red {
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulse-r 1.5s infinite;
+        }
+        @keyframes pulse-r {
+            70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .pulse-yellow {
+            box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7);
+            animation: pulse-y 1.8s infinite;
+        }
+        @keyframes pulse-y {
+            70% { box-shadow: 0 0 0 8px rgba(234, 179, 8, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+    <!-- Header Section -->
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-40 backdrop-blur-md bg-opacity-90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Lao Telecom Simulated Logo Colors -->
+                <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-br from-red-600 via-orange-500 to-yellow-400 text-white font-bold text-lg shadow-lg">
+                    LTC
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        LTC NetWatch
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-500 text-white animate-pulse">LIVE</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">ລະບົບຕິດຕາມກວດສອບສະຖານະອິນເຕີເນັດແຕ່ລະເຂດ</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openReportModal()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-all duration-200 flex items-center gap-2 shadow-md shadow-red-900/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>ແຈ້ງເນັດຫຼົ່ມ / ມີບັນຫາ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Summary Dashboard (Stats Cards) -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <!-- Normal Status -->
+            <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700/50 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400">ເຂດປົກກະຕິ (Online)</p>
+                    <h3 id="stat-online" class="text-3xl font-bold text-green-400 mt-1">12</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center text-green-400 pulse-green">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+            </div>
+
+            <!-- Slow / Degraded Status -->
+            <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700/50 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400">ເຂດມີບັນຫາ/ຊ້າ (Degraded)</p>
+                    <h3 id="stat-warning" class="text-3xl font-bold text-yellow-400 mt-1">3</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-400 pulse-yellow">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+            </div>
+
+            <!-- Down Status -->
+            <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700/50 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400">ເຂດທີ່ຫຼົ່ມ (Offline/Down)</p>
+                    <h3 id="stat-offline" class="text-3xl font-bold text-red-500 mt-1">1</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 pulse-red">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                </div>
+            </div>
+
+            <!-- Average Ping Rate -->
+            <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700/50 flex items-center justify-between shadow-xl">
+                <div>
+                    <p class="text-sm font-medium text-slate-400">ຄ່າຄວາມໜ່ວງສະເລ່ຍ (Ping)</p>
+                    <h3 id="stat-avg-ping" class="text-3xl font-bold text-blue-400 mt-1">24 ms</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Action Controls -->
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700/50 mb-8 shadow-xl">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <!-- Search Input with Icon -->
+                <div class="relative w-full md:w-96">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" id="searchInput" oninput="filterRegions()" placeholder="ຄົ້ນຫາແຂວງ ຫຼື ເຂດເມືອງ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all">
+                </div>
+                <!-- Filtering Buttons -->
+                <div class="flex flex-wrap gap-2 w-full md:w-auto justify-start md:justify-end">
+                    <button onclick="setStatusFilter('all')" id="btn-filter-all" class="px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 bg-red-600 text-white shadow-md">ທັງໝົດ</button>
+                    <button onclick="setStatusFilter('online')" id="btn-filter-online" class="px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 bg-slate-700 text-slate-300 hover:bg-slate-600">ປົກກະຕິ</button>
+                    <button onclick="setStatusFilter('warning')" id="btn-filter-warning" class="px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 bg-slate-700 text-slate-300 hover:bg-slate-600">ລະບົບຊ້າ</button>
+                    <button onclick="setStatusFilter('offline')" id="btn-filter-offline" class="px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 bg-slate-700 text-slate-300 hover:bg-slate-600">ລະບົບຫຼົ່ມ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Layout: Grid of regions + Sidebar -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Panel: Regions Cards Grid -->
+            <div class="lg:col-span-2">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold flex items-center gap-2">
+                        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        <span>ສະຖານະເຄືອຂ່າຍແຕ່ລະເຂດ (Real-time Zones)</span>
+                    </h2>
+                    <span id="showing-count" class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">ກຳລັງສະແດງ 16 ເຂດ</span>
+                </div>
+
+                <div id="regionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Cards will be dynamically loaded here by JS -->
+                </div>
+            </div>
+
+            <!-- Right Panel: Sidebar with Live logs & Stats Chart -->
+            <div class="space-y-8">
+                <!-- Activity / Outages Log Panel -->
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700/50 shadow-xl">
+                    <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-white">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                        <span>ບັນທຶກເຫດການລ່າສຸດ (Live Activity)</span>
+                    </h2>
+                    <div class="relative pl-4 border-l-2 border-slate-700 space-y-4 max-h-80 overflow-y-auto pr-1" id="log-container">
+                        <!-- Dynamic Logs -->
+                    </div>
+                </div>
+
+                <!-- Simulation Info & Speed Test Tool widget -->
+                <div class="bg-gradient-to-br from-slate-800 to-slate-850 p-6 rounded-2xl border border-slate-700/50 shadow-xl">
+                    <h2 class="text-lg font-bold mb-2 flex items-center gap-2 text-white">
+                        <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <span>ກວດສອບຄວາມໄວ / ສັນຍານດ້ວຍຕົນເອງ</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mb-4">ເລືອກເຂດຂອງທ່ານເພື່ອທົດສອບຄ່າ Latency ແລະ Bandwidth ກັບ Gateway ຂອງ ລາວ ໂທລະຄົມ</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">ເລືອກເຂດທົດສອບ:</label>
+                            <select id="test-zone-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-red-500">
+                                <!-- Loaded dynamically -->
+                            </select>
+                        </div>
+                        <button onclick="startTestSpeed()" id="btn-speedtest" class="w-full bg-slate-700 hover:bg-slate-600 text-slate-100 text-sm font-semibold py-2.5 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2">
+                            <span>ເລີ່ມທົດສອບຄວາມໄວ</span>
+                        </button>
+
+                        <!-- Speed test result display -->
+                        <div id="test-results" class="hidden bg-slate-900/60 p-4 rounded-xl border border-slate-700/40 mt-3 space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-400">ສະຖານະ:</span>
+                                <span id="test-status-text" class="text-yellow-400 font-semibold flex items-center gap-1">
+                                    <svg class="animate-spin h-3.5 w-3.5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                    ກຳລັງທົດສອບ...
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">Ping / Latency</span>
+                                    <span id="test-result-ping" class="text-sm font-bold text-white">- ms</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">Download Speed</span>
+                                    <span id="test-result-speed" class="text-sm font-bold text-green-400">- Mbps</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Network Composition Chart -->
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700/50 shadow-xl">
+                    <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-white">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                        <span>ສັດສ່ວນສະຖານະເຄືອຂ່າຍ</span>
+                    </h2>
+                    <div class="relative h-48 flex justify-center items-center">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: Report Outage Form -->
+    <div id="reportModal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div onclick="closeReportModal()" class="fixed inset-0 bg-slate-950 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Content -->
+            <div class="inline-block align-bottom bg-slate-800 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-700">
+                <div class="bg-slate-800 px-6 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-500/10 text-red-500 sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-bold text-white" id="modal-title">
+                                ແຈ້ງບັນຫາອິນເຕີເນັດ / ເນັດຫຼົ່ມ
+                            </h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-slate-400">
+                                    ຂໍ້ມູນທີ່ທ່ານລາຍງານຈະຖືກສົ່ງເຂົ້າລະບົບ LTC NetWatch ເພື່ອກວດສອບ ແລະ ສະແດງຜົນ Real-time ໃຫ້ກັບຜູ້ໃຊ້ອື່ນໆໄດ້ຮັບຊາບ.
+                                </p>
+                            </div>
+
+                            <form id="reportForm" class="mt-4 space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">ເລືອກແຂວງ / ພາກສ່ວນ:</label>
+                                    <select id="report-province" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-red-500">
+                                        <!-- Loaded dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">ຊື່ເມືອງ ຫຼື ເຂດບ້ານທີ່ພົບປັກຫາ:</label>
+                                    <input type="text" id="report-district" placeholder="ຕົວຢ່າງ: ເມືອງໄຊທານີ, ບ້ານດົງໂດກ" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-red-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">ປະເພດບັນຫາ:</label>
+                                    <select id="report-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-red-500">
+                                        <option value="offline">ລະບົບຫຼົ່ມທັງໝົດ (Offline - No Signal)</option>
+                                        <option value="warning">ອິນເຕີເນັດຊ້າຫຼາຍ / ຫຼິ້ນບໍ່ໄດ້ບາງເວັບ (Degraded/Slow)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">ລາຍລະອຽດເພີ່ມເຕີມ:</label>
+                                    <textarea id="report-detail" rows="3" placeholder="ຕົວຢ່າງ: ສາຍໄຍແກ້ວນຳແສງຂາດ ຫຼື ໄຟຟ້າດັບຢູ່ສະຖານີສົ່ງສັນຍານ..." class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-red-500"></textarea>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-850 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse gap-2">
+                    <button type="button" onclick="submitReport()" class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        ສົ່ງລາຍງານ
+                    </button>
+                    <button type="button" onclick="closeReportModal()" class="mt-3 w-full inline-flex justify-center rounded-xl border border-slate-600 shadow-sm px-4 py-2 bg-slate-700 text-base font-medium text-slate-300 hover:bg-slate-600 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm">
+                        ຍົກເລີກ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-6 mt-16 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 LTC NetWatch Monitor (Simulated System for Demonstration). Developed with Passion.</p>
+        </div>
+    </footer>
+
+    <!-- JS Logic Block -->
+    <script>
+        // 1. Initial Mock Data for Lao provinces and critical telecom zones
+        let regionsData = [
+            { id: 1, name: "ນະຄອນຫຼວງວຽງຈັນ (ເຂດໄຊທານີ)", province: "ນະຄອນຫຼວງວຽງຈັນ", status: "online", ping: 12, speed: 120, reports: 0, lastCheck: "1 ວິນາທີກ່ອນ" },
+            { id: 2, name: "ນະຄອນຫຼວງວຽງຈັນ (ເຂດສີສັດຕະນາກ)", province: "ນະຄອນຫຼວງວຽງຈັນ", status: "online", ping: 15, speed: 145, reports: 0, lastCheck: "3 ວິນາທີກ່ອນ" },
+            { id: 3, name: "ນະຄອນຫຼວງວຽງຈັນ (ເຂດຈັນທະບູລີ)", province: "ນະຄອນຫຼວງວຽງຈັນ", status: "online", ping: 14, speed: 150, reports: 0, lastCheck: "2 ວິນາທີກ່ອນ" },
+            { id: 4, name: "ແຂວງຫຼວງພະບາງ (ຕົວເມືອງຫຼວງພະບາງ)", province: "ຫຼວງພະບາງ", status: "online", ping: 25, speed: 95, reports: 1, lastCheck: "5 ວິນາທີກ່ອນ" },
+            { id: 5, name: "ແຂວງຈຳປາສັກ (ເມືອງປາກເຊ)", province: "ຈຳປາສັກ", status: "warning", ping: 85, speed: 12, reports: 4, lastCheck: "2 ວິນາທີກ່ອນ" },
+            { id: 6, name: "ແຂວງສະຫວັນນະເຂດ (ເມືອງໄກສອນ ພົມວິຫານ)", province: "ສະຫວັນນະເຂດ", status: "online", ping: 22, speed: 110, reports: 0, lastCheck: "4 ວິນາທີກ່ອນ" },
+            { id: 7, name: "ແຂວງຄຳມ່ວນ (ເມືອງທ່າແຂກ)", province: "ຄຳມ່ວນ", status: "online", ping: 24, speed: 85, reports: 0, lastCheck: "10 ວິນາທີກ່ອນ" },
+            { id: 8, name: "ແຂວງຊຽງຂວາງ (ເມືອງແປກ)", province: "ຊຽງຂວາງ", status: "offline", ping: 0, speed: 0, reports: 12, lastCheck: "30 ວິນາທີກ່ອນ" },
+            { id: 9, name: "ແຂວງວຽງຈັນ (ເມືອງວັງວຽງ)", province: "ແຂວງວຽງຈັນ", status: "online", ping: 18, speed: 130, reports: 0, lastCheck: "6 ວິນາທີກ່ອນ" },
+            { id: 10, name: "ແຂວງອຸດົມໄຊ (ເມືອງໄຊ)", province: "ອຸດົມໄຊ", status: "warning", ping: 110, speed: 8, reports: 3, lastCheck: "12 ວິນາທີກ່ອນ" },
+            { id: 11, name: "ແຂວງຫຼວງນ້ຳທາ (ເມືອງຫຼວງນ້ຳທາ)", province: "ຫຼວງນ້ຳທາ", status: "online", ping: 28, speed: 75, reports: 1, lastCheck: "8 ວິນາທີກ່ອນ" },
+            { id: 12, name: "ແຂວງບໍ່ແກ້ວ (ເມືອງຫ້ວຍຊາຍ)", province: "ບໍ່ແກ້ວ", status: "online", ping: 35, speed: 90, reports: 0, lastCheck: "15 ວິນາທີກ່ອນ" },
+            { id: 13, name: "ແຂວງສາລະວັນ (ເມືອງສາລະວັນ)", province: "ສາລະວັນ", status: "online", ping: 30, speed: 80, reports: 0, lastCheck: "20 ວິນາທີກ່ອນ" },
+            { id: 14, name: "ແຂວງອັດຕະປື (ເມືອງສາມັກຄີໄຊ)", province: "ອັດຕະປື", status: "online", ping: 32, speed: 85, reports: 0, lastCheck: "18 ວິນາທີກ່ອນ" },
+            { id: 15, name: "ແຂວງເຊກອງ (ເມືອງລະມາມ)", province: "ເຊກອງ", status: "online", ping: 31, speed: 70, reports: 0, lastCheck: "22 ວິນາທີກ່ອນ" },
+            { id: 16, name: "ແຂວງບໍລິຄຳໄຊ (ເມືອງປາກຊັນ)", province: "ບໍລິຄຳໄຊ", status: "warning", ping: 95, speed: 15, reports: 5, lastCheck: "5 ວິນາທີກ່ອນ" }
+        ];
+
+        let provincesList = [
+            "ນະຄອນຫຼວງວຽງຈັນ", "ຫຼວງພະບາງ", "ຈຳປາສັກ", "ສະຫວັນນະເຂດ", "ຄຳມ່ວນ", 
+            "ຊຽງຂວາງ", "ແຂວງວຽງຈັນ", "ອຸດົມໄຊ", "ຫຼວງນ້ຳທາ", "ບໍ່ແກ້ວ", 
+            "ສາລະວັນ", "ອັດຕະປື", "ເຊກອງ", "ບໍລິຄຳໄຊ", "ຜົ້ງສາລີ", "ຫົວພັນ", "ໄຊຍະບູລີ", "ໄຊສົມບູນ"
+        ];
+
+        let filterStatus = 'all';
+        let statusChartInstance = null;
+
+        // Logs template
+        let logs = [
+            { time: "15:15", type: "system", text: "ລະບົບ NetWatch ເລີ່ມເຮັດວຽກກວດສອບສະຖານະເຄືອຂ່າຍ..." },
+            { time: "15:12", type: "warning", text: "ພົບສັນຍານຂັດຂ້ອງເປັນໄລຍະ ຢູ່ ແຂວງອຸດົມໄຊ (ເມືອງໄຊ)" },
+            { time: "15:05", type: "offline", text: "ແຈ້ງເຕືອນ: ລະບົບຫຼົ່ມ (Offline) ຢູ່ ແຂວງຊຽງຂວາງ (ເມືອງແປກ) ເນື່ອງຈາກໄຟຟ້າດັບຢູ່ສະຖານີ" },
+            { time: "14:50", type: "info", text: "ແກ້ໄຂສຳເລັດ: ເຂດ ເມືອງວັງວຽງ ສັນຍານກັບມາເປັນປົກກະຕິແລ້ວ" }
+        ];
+
+        // 2. Initialize App
+        window.onload = function() {
+            populateSelectOptions();
+            renderDashboard();
+            initChart();
+            renderLogs();
+            
+            // Simulating real-time dynamic changes
+            setInterval(simulateRealTimeNetwork, 6000);
+        };
+
+        // Populate selects
+        function populateSelectOptions() {
+            const testZoneSelect = document.getElementById("test-zone-select");
+            const reportProvince = document.getElementById("report-province");
+            
+            testZoneSelect.innerHTML = "";
+            reportProvince.innerHTML = "";
+
+            regionsData.forEach(region => {
+                const opt = document.createElement("option");
+                opt.value = region.id;
+                opt.textContent = region.name;
+                testZoneSelect.appendChild(opt);
+            });
+
+            provincesList.forEach(prov => {
+                const opt = document.createElement("option");
+                opt.value = prov;
+                opt.textContent = prov;
+                reportProvince.appendChild(opt);
+            });
+        }
+
+        // 3. Render Dashboard Stats and Cards
+        function renderDashboard() {
+            const container = document.getElementById("regionsContainer");
+            const searchVal = document.getElementById("searchInput").value.toLowerCase();
+            
+            container.innerHTML = "";
+
+            let countOnline = 0;
+            let countWarning = 0;
+            let countOffline = 0;
+            let totalPing = 0;
+            let pingCount = 0;
+
+            // Filter regions
+            let filtered = regionsData.filter(region => {
+                // Search match
+                const matchSearch = region.name.toLowerCase().includes(searchVal) || 
+                                    region.province.toLowerCase().includes(searchVal);
+                // Status match
+                const matchStatus = (filterStatus === 'all') || (region.status === filterStatus);
+                
+                return matchSearch && matchStatus;
+            });
+
+            // Update Global Stats counters
+            regionsData.forEach(r => {
+                if (r.status === 'online') {
+                    countOnline++;
+                    totalPing += r.ping;
+                    pingCount++;
+                } else if (r.status === 'warning') {
+                    countWarning++;
+                    totalPing += r.ping;
+                    pingCount++;
+                } else if (r.status === 'offline') {
+                    countOffline++;
+                }
+            });
+
+            const avgPing = pingCount > 0 ? Math.round(totalPing / pingCount) : 0;
+
+            document.getElementById("stat-online").textContent = countOnline;
+            document.getElementById("stat-warning").textContent = countWarning;
+            document.getElementById("stat-offline").textContent = countOffline;
+            document.getElementById("stat-avg-ping").textContent = avgPing + " ms";
+
+            document.getElementById("showing-count").textContent = `ກຳລັງສະແດງ ${filtered.length} ເຂດ`;
+
+            // Build dynamic cards
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-1 md:col-span-2 bg-slate-800/50 p-8 rounded-2xl text-center border border-slate-700">
+                        <svg class="w-12 h-12 mx-auto text-slate-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p class="text-slate-400 font-medium">ບໍ່ພົບເຂດທີ່ທ່ານຄົ້ນຫາ</p>
+                        <p class="text-xs text-slate-500 mt-1">ລອງຄົ້ນຫາດ້ວຍຄຳສັບອື່ນ ຫຼື ກັ່ນຕອງທັງໝົດ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(region => {
+                let statusBadge = "";
+                let statusBorder = "";
+                let indicatorPulse = "";
+                
+                if (region.status === "online") {
+                    statusBadge = `<span class="bg-green-500/10 text-green-400 text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500"></span>ປົກກະຕິ</span>`;
+                    statusBorder = "border-slate-700 hover:border-green-500/50";
+                    indicatorPulse = "bg-green-500 pulse-green";
+                } else if (region.status === "warning") {
+                    statusBadge = `<span class="bg-yellow-500/10 text-yellow-400 text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-yellow-500"></span>ສັນຍານຊ້າ</span>`;
+                    statusBorder = "border-slate-700 hover:border-yellow-500/50";
+                    indicatorPulse = "bg-yellow-500 pulse-yellow";
+                } else {
+                    statusBadge = `<span class="bg-red-500/10 text-red-500 text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span>ລະບົບຫຼົ່ມ (Down)</span>`;
+                    statusBorder = "border-slate-700 hover:border-red-500/50";
+                    indicatorPulse = "bg-red-500 pulse-red";
+                }
+
+                const cardHtml = `
+                    <div class="bg-slate-800 p-5 rounded-2xl border ${statusBorder} transition-all duration-300 shadow-lg relative overflow-hidden flex flex-col justify-between h-48">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="text-sm font-bold text-slate-200 line-clamp-1 pr-4">${region.name}</h4>
+                                <div class="w-3 h-3 rounded-full ${indicatorPulse} shrink-0"></div>
+                            </div>
+                            <div class="flex items-center gap-2 mb-3">
+                                ${statusBadge}
+                                ${region.reports > 0 ? `<span class="bg-red-500/20 text-red-400 text-[10px] px-2 py-0.5 rounded font-bold">ຖືກລາຍງານ ${region.reports} ເທື່ອ</span>` : ""}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-700/60 text-xs">
+                            <div>
+                                <p class="text-slate-400">ຄວາມໄວ:</p>
+                                <p class="font-bold text-slate-100">${region.status === 'offline' ? '0' : region.speed} Mbps</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-400">ຄ່າ Ping:</p>
+                                <p class="font-bold text-slate-100">${region.status === 'offline' ? '--' : region.ping + ' ms'}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                            <span>ກວດສອບ: ${region.lastCheck}</span>
+                            <button onclick="pingSingleZone(${region.id})" class="text-red-400 hover:text-red-300 font-semibold flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17"></path></svg>
+                                ທົດສອບຄືນ
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+
+            // Update Chart if exists
+            if (statusChartInstance) {
+                statusChartInstance.data.datasets[0].data = [countOnline, countWarning, countOffline];
+                statusChartInstance.update();
+            }
+        }
+
+        // 4. Filtering Functionality
+        function setStatusFilter(status) {
+            filterStatus = status;
+            
+            // Reset active button states
+            ['all', 'online', 'warning', 'offline'].forEach(s => {
+                const btn = document.getElementById(`btn-filter-${s}`);
+                if (s === status) {
+                    btn.className = "px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 bg-red-600 text-white shadow-md";
+                } else {
+                    btn.className = "px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 bg-slate-700 text-slate-300 hover:bg-slate-600";
+                }
+            });
+
+            renderDashboard();
+        }
+
+        function filterRegions() {
+            renderDashboard();
+        }
+
+        // 5. Chart.js Initialization
+        function initChart() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            statusChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ປົກກະຕິ', 'ລະບົບຊ້າ', 'ລະບົບຫຼົ່ມ'],
+                    datasets: [{
+                        data: [12, 3, 1],
+                        backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
+                        borderWidth: 2,
+                        borderColor: '#1e293b'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                font: {
+                                    family: 'Noto Sans Lao',
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 6. Real-time Simulation Engine
+        function simulateRealTimeNetwork() {
+            // Pick a random region to update its value or status slightly to show dynamic changes
+            const randomIndex = Math.floor(Math.random() * regionsData.length);
+            const region = regionsData[randomIndex];
+
+            if (region.status === 'online') {
+                // Randomly fluctuate ping and speed slightly
+                region.ping = Math.max(8, Math.min(45, region.ping + (Math.floor(Math.random() * 7) - 3)));
+                region.speed = Math.max(60, Math.min(150, region.speed + (Math.floor(Math.random() * 21) - 10)));
+                region.lastCheck = "1 ວິນາທີກ່ອນ";
+            } else if (region.status === 'warning') {
+                region.ping = Math.max(70, Math.min(130, region.ping + (Math.floor(Math.random() * 15) - 7)));
+                region.speed = Math.max(5, Math.min(25, region.speed + (Math.floor(Math.random() * 5) - 2)));
+                region.lastCheck = "1 ວິນາທີກ່ອນ";
+            }
+
+            // Randomly generate a mock log to simulate live status
+            if (Math.random() > 0.6) {
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                
+                const events = [
+                    { type: "info", text: `ລະບົບທົດສອບອັດຕະໂນມັດ ຢືນຢັນສັນຍານ ${region.name} ຍັງເຮັດວຽກປົກກະຕິ` },
+                    { type: "info", text: `ຄວາມໜ່ວງ (Latency) ຂອງເຂດ ນະຄອນຫຼວງວຽງຈັນ ຫຼຸດລົງສູ່ລະດັບດີເລີດ` },
+                    { type: "warning", text: `ພົບປະລິມານການຊົມໃຊ້ສູງ (High Traffic) ຢູ່ ${region.name}` }
+                ];
+                
+                const randomEvent = events[Math.floor(Math.random() * events.length)];
+                logs.unshift({ time: timeStr, type: randomEvent.type, text: randomEvent.text });
+                
+                if (logs.length > 10) logs.pop();
+                renderLogs();
+            }
+
+            // Update checked times of other zones randomly
+            regionsData.forEach((r, idx) => {
+                if (idx !== randomIndex) {
+                    const secs = Math.floor(Math.random() * 5) + 1;
+                    r.lastCheck = `${secs} ວິນາທີກ່ອນ`;
+                }
+            });
+
+            renderDashboard();
+        }
+
+        // 7. Live Activity Logs Render
+        function renderLogs() {
+            const container = document.getElementById("log-container");
+            container.innerHTML = "";
+
+            logs.forEach(log => {
+                let colorClass = "text-slate-400";
+                let dotColor = "bg-slate-500";
+                
+                if (log.type === "warning") {
+                    colorClass = "text-yellow-400";
+                    dotColor = "bg-yellow-500";
+                } else if (log.type === "offline") {
+                    colorClass = "text-red-500 font-medium";
+                    dotColor = "bg-red-500";
+                } else if (log.type === "info") {
+                    colorClass = "text-slate-300";
+                    dotColor = "bg-blue-400";
+                }
+
+                const logItem = `
+                    <div class="relative pl-6 pb-2 border-l border-slate-700/60 text-xs">
+                        <!-- Dot -->
+                        <div class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full ${dotColor}"></div>
+                        <span class="text-slate-500 font-mono">${log.time}</span> - 
+                        <span class="${colorClass}">${log.text}</span>
+                    </div>
+                `;
+                container.innerHTML += logItem;
+            });
+        }
+
+        // 8. Single Zone Manual Re-test
+        function pingSingleZone(id) {
+            const idx = regionsData.findIndex(r => r.id === id);
+            if (idx === -1) return;
+
+            showToast("ກຳລັງທົດສອບສັນຍານ...", "info");
+
+            setTimeout(() => {
+                const r = regionsData[idx];
+                if (r.status !== 'offline') {
+                    r.ping = Math.floor(Math.random() * 15) + 10;
+                    r.speed = Math.floor(Math.random() * 40) + 90;
+                    r.lastCheck = "ຫາກໍກວດສອບ";
+                    showToast(`ທົດສອບສັນຍານ ${r.name} ສຳເລັດ! Ping: ${r.ping}ms`, "success");
+                } else {
+                    showToast(`ທົດສອບບໍ່ສຳເລັດ: ${r.name} ຍັງບໍ່ຕອບສະໜອງ (Offline)`, "error");
+                }
+                renderDashboard();
+            }, 1200);
+        }
+
+        // 9. Speed Test Widget Logic
+        function startTestSpeed() {
+            const select = document.getElementById("test-zone-select");
+            const zoneId = parseInt(select.value);
+            const zone = regionsData.find(r => r.id === zoneId);
+
+            if (!zone) return;
+
+            const resultsDiv = document.getElementById("test-results");
+            const btn = document.getElementById("btn-speedtest");
+            const statusText = document.getElementById("test-status-text");
+
+            resultsDiv.classList.remove("hidden");
+            btn.disabled = true;
+            btn.classList.add("opacity-50", "cursor-not-allowed");
+
+            statusText.innerHTML = `
+                <svg class="animate-spin h-3.5 w-3.5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                ກຳລັງທົດສອບ...
+            `;
+            document.getElementById("test-result-ping").textContent = "- ms";
+            document.getElementById("test-result-speed").textContent = "- Mbps";
+
+            setTimeout(() => {
+                if (zone.status === 'offline') {
+                    statusText.innerHTML = `<span class="text-red-500 font-bold">ທົດສອບຫຼົ້ມເຫຼວ (Offline)</span>`;
+                    document.getElementById("test-result-ping").textContent = "--";
+                    document.getElementById("test-result-speed").textContent = "0 Mbps";
+                    showToast(`ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບ ${zone.name} ໄດ້`, "error");
+                } else {
+                    const finalPing = zone.ping + (Math.floor(Math.random() * 5) - 2);
+                    const finalSpeed = zone.speed + (Math.floor(Math.random() * 10) - 5);
+                    
+                    statusText.innerHTML = `<span class="text-green-400 font-bold">ທົດສອບສຳເລັດ</span>`;
+                    document.getElementById("test-result-ping").textContent = `${finalPing} ms`;
+                    document.getElementById("test-result-speed").textContent = `${finalSpeed} Mbps`;
+                    showToast(`ທົດສອບຄວາມໄວສຳເລັດສຳລັບ ${zone.name}`, "success");
+                }
+                btn.disabled = false;
+                btn.classList.remove("opacity-50", "cursor-not-allowed");
+            }, 2500);
+        }
+
+        // 10. Outage Reporting Modals and Forms
+        function openReportModal() {
+            document.getElementById("reportModal").classList.remove("hidden");
+        }
+
+        function closeReportModal() {
+            document.getElementById("reportModal").classList.add("hidden");
+            document.getElementById("reportForm").reset();
+        }
+
+        function submitReport() {
+            const province = document.getElementById("report-province").value;
+            const district = document.getElementById("report-district").value.trim();
+            const type = document.getElementById("report-type").value;
+            const detail = document.getElementById("report-detail").value.trim();
+
+            if (!district) {
+                showToast("ກະລຸນາປ້ອນຊື່ເມືອງ ຫຼື ບ້ານທີ່ພົບປັກຫາ", "warning");
+                return;
+            }
+
+            // Create a temporary mock zone to represent the user's reported problem zone or increase reports count of matched zone
+            const matchedZoneIndex = regionsData.findIndex(r => r.name.includes(province) || r.province === province);
+            
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            if (matchedZoneIndex !== -1) {
+                // Increment reports count of the matched province/zone
+                regionsData[matchedZoneIndex].reports += 1;
+                // If reports > 5, automatically change status to degraded/warning to show real-time logic
+                if (regionsData[matchedZoneIndex].reports >= 5 && regionsData[matchedZoneIndex].status !== 'offline') {
+                    regionsData[matchedZoneIndex].status = 'warning';
+                }
+                
+                logs.unshift({
+                    time: timeStr,
+                    type: type,
+                    text: `ລາຍງານຈາກຜູ້ໃຊ້: ເຂດ ${province} (${district}) ແຈ້ງບັນຫາ "${type === 'offline' ? 'ເນັດຫຼົ່ມ' : 'ເນັດຊ້າ'}" (${detail || 'ບໍ່ມີລາຍລະອຽດ'})`
+                });
+            } else {
+                // If it is a completely new zone/district, append it to simulated DB
+                const newId = regionsData.length + 1;
+                regionsData.push({
+                    id: newId,
+                    name: `${province} (${district})`,
+                    province: province,
+                    status: type,
+                    ping: type === 'offline' ? 0 : 120,
+                    speed: type === 'offline' ? 0 : 5,
+                    reports: 1,
+                    lastCheck: "ຫາກໍແຈ້ງບັນຫາ"
+                });
+
+                logs.unshift({
+                    time: timeStr,
+                    type: type,
+                    text: `ລາຍງານໃໝ່: ເພີ່ມເຂດ ${province} (${district}) ເຂົ້າໃນການຕິດຕາມເນື່ອງຈາກພົບ ${type === 'offline' ? 'ເນັດຫຼົ່ມ' : 'ເນັດຊ້າ'}`
+                });
+            }
+
+            renderLogs();
+            renderDashboard();
+            populateSelectOptions(); // Update selects with new values if added
+            closeReportModal();
+
+            showToast("ສົ່ງລາຍງານສຳເລັດແລ້ວ! ຂໍຂອບໃຈສຳລັບຂໍ້ມູນ", "success");
+        }
+
+        // 11. Toast System
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            
+            let bgClass = "bg-slate-800 text-slate-100 border-slate-700";
+            let icon = `<svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+
+            if (type === "success") {
+                bgClass = "bg-green-950/90 text-green-200 border-green-800";
+                icon = `<svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else if (type === "warning") {
+                bgClass = "bg-yellow-950/90 text-yellow-200 border-yellow-800";
+                icon = `<svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else if (type === "error") {
+                bgClass = "bg-red-950/90 text-red-200 border-red-900";
+                icon = `<svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>`;
+            }
+
+            const toast = document.createElement("div");
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border ${bgClass} shadow-2xl transition-all duration-350 transform translate-y-2 opacity-0 max-w-sm`;
+            toast.innerHTML = `
+                <div class="shrink-0">${icon}</div>
+                <div class="text-xs font-semibold">${message}</div>
+            `;
+
+            container.appendChild(toast);
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            }, 10);
+
+            // Toast Auto Remove
+            setTimeout(() => {
+                toast.classList.add("translate-y-2", "opacity-0");
+                setTimeout(() => {
+                    toast.remove();
+                }, 350);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
